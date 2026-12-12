@@ -1,11 +1,9 @@
+import os
 import asyncio
 import itertools
 from aiohttp import web
 from pyrogram import Client
 
-# ==========================================
-# 1. अपनी Telegram डिटेल्स यहाँ भरें
-# ==========================================
 API_ID = 35674183                  # अपना api_id (सिर्फ नंबर)
 API_HASH = "400d4b17b3eacbc3e37faf0a6faa685a"    # अपना api_hash
 CHANNEL_ID = -1005836284214        # अपना Private Channel ID
@@ -17,6 +15,7 @@ BOT_TOKENS = [
     "9254744494:AAGgxRIUVNUOUu-h7gqy2Q868uichJMVjao",
     "9254744494:AAGgxRIUVNUOUu-h7gqy2Q868uichJMVjao",
     "9276571394:AAHBBMKwT-G9ldmHGFvzogsECbWCgo2I_ps",
+
 ]
 
 # ==========================================
@@ -29,12 +28,14 @@ for idx, token in enumerate(BOT_TOKENS):
         api_id=API_ID,
         api_hash=API_HASH,
         bot_token=token.strip(),
-        in_memory=True,
-        no_updates=True
+        in_memory=True
     )
     clients.append(client)
 
 bot_cycler = itertools.cycle(clients)
+
+async def home_handler(request):
+    return web.Response(text="Fstorage Multi-Bot Server is LIVE!")
 
 async def stream_handler(request):
     try:
@@ -45,7 +46,6 @@ async def stream_handler(request):
     active_bot = next(bot_cycler)
 
     try:
-        await active_bot.get_chat(CHANNEL_ID)
         msg = await active_bot.get_messages(CHANNEL_ID, msg_id)
     except Exception as e:
         return web.Response(status=500, text=f"Telegram Error: {str(e)}")
@@ -122,12 +122,14 @@ async def start_server():
         print(f"Bot {idx + 1} Connected!")
 
     app = web.Application()
+    app.router.add_get("/", home_handler)
     app.router.add_get("/stream/{msg_id}", stream_handler)
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", 8080)
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    print("High-Speed Multi-Bot Server is LIVE on port 8080!")
+    print(f"High-Speed Multi-Bot Server is LIVE on port {port}!")
     await asyncio.Event().wait()
 
 if __name__ == "__main__":
