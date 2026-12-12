@@ -7,27 +7,15 @@ from pyrogram import Client
 from pyrogram.errors import FloodWait
 
 # ==========================================
-# 1. अपनी Telegram डिटेल्स यहाँ भरें (या Environment Variables से लें)
+# 1. सभी डिटेल्स केवल Render Environment से आएंगी (GitHub में कुछ भी नहीं दिखेगा)
 # ==========================================
-API_ID = int(os.environ.get("API_ID", 35674183))
-API_HASH = os.environ.get("API_HASH", "400d4b17b3eacbc3e37faf0a6faa685a")
-CHANNEL_ID = int(os.environ.get("CHANNEL_ID", -1005836284214))
+API_ID = int(os.environ.get("API_ID", 0))
+API_HASH = os.environ.get("API_HASH", "")
+CHANNEL_ID = int(os.environ.get("CHANNEL_ID", 0))
 
-
-# यदि Environment Variable में BOT_TOKENS नहीं हैं, तो नीचे लिस्ट से लेगा
-ENV_TOKENS = os.environ.get("BOT_TOKENS", "")
-if ENV_TOKENS:
-    BOT_TOKENS = [t.strip() for t in ENV_TOKENS.split(",") if t.strip()]
-else:
-    BOT_TOKENS = [
-    "9228432331:AAF-yzfzZhNeM5_hiR8zxscQN1GqcLIFdfU",
-    "9228432331:AAF-yzfzZhNeM5_hiR8zxscQN1GqcLIFdfU",
-    "9254744494:AAGgxRIUVNUOUu-h7gqy2Q868uichJMVjao",
-    "9254744494:AAGgxRIUVNUOUu-h7gqy2Q868uichJMVjao",
-    "9276571394:AAHBBMKwT-G9ldmHGFvzogsECbWCgo2I_ps",
-
+BOT_TOKENS = [
+    t.strip() for t in os.environ.get("BOT_TOKENS", "").split(",") if t.strip()
 ]
-
 
 # ==========================================
 # 2. Multi-Bot क्लाइंट और Metadata कैश
@@ -111,9 +99,6 @@ async def stream_handler(request):
     response = web.StreamResponse(status=status, headers=headers)
     await response.prepare(request)
 
-    # ==========================================
-    # 3. डायरेक्ट Zero-Lag MTProto स्ट्रीमिंग (बिना Queue अटकाव के)
-    # ==========================================
     chunk_size = 1024 * 1024  # 1MB ब्लॉक
     start_chunk = offset // chunk_size
     skip_bytes = offset % chunk_size
@@ -147,6 +132,10 @@ async def stream_handler(request):
 
 async def connect_bots():
     global bot_cycler
+    if not API_ID or not API_HASH or not BOT_TOKENS:
+        print("ERROR: Please set API_ID, API_HASH, CHANNEL_ID, and BOT_TOKENS in Render Environment!")
+        return
+
     for idx, token in enumerate(BOT_TOKENS):
         client = Client(
             name=f"bot_worker_{idx}",
