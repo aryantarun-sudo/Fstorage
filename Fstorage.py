@@ -45,6 +45,7 @@ async def stream_handler(request):
     active_bot = next(bot_cycler)
 
     try:
+        await active_bot.get_chat(CHANNEL_ID)
         msg = await active_bot.get_messages(CHANNEL_ID, msg_id)
     except Exception as e:
         return web.Response(status=500, text=f"Telegram Error: {str(e)}")
